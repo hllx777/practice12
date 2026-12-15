@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Десять треков · Habit RPG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111014;color:#f5f2fb;font:17px/1.5 system-ui}
+main{width:min(1060px,92%);margin:7vh auto;display:grid;grid-template-columns:34% 1fr;gap:5%}
+aside{background:#bbafff;color:#151126;padding:24px;border-radius:12px;align-self:start}
+small{font:700 13px monospace;letter-spacing:2px}.vinyl{aspect-ratio:1;border-radius:50%;margin:30px auto;width:95%;background:radial-gradient(circle,#161422 2%,#ff714f 2.5% 23%,transparent 23.5%),repeating-radial-gradient(circle,#161422 0 3px,#342f42 4px 5px)}
+.vinyl:after{content:'';display:block;width:100%;height:100%;border-radius:50%;background:conic-gradient(transparent 8%,#ffffff38 16%, transparent 25% 60%,#ffffff30 68%,transparent 77%)}
+#bars{display:flex;gap:5px;margin:12px 0}i{height:25px;background:#a193e0;flex:1}i.on{background:#171323}
+h1{font-size:clamp(34px,5vw,65px);letter-spacing:-.06em;line-height:1;margin:15px 0}
+h2{font-size:32px;margin:0}form,footer,.track{display:flex;gap:8px;align-items:center}
+button,input{color:inherit;font:inherit;background:#26232f;border:1px solid #474151;border-radius:8px;padding:12px;min-width:0}
+input{flex:1}button{cursor:pointer}button:enabled:hover{border-color:#ffe376}form button{background:#ffe376;color:#211d19}
+#list{margin:25px 0}.track{padding:14px 0;border-bottom:1px solid #443e50}.track span{flex:1;overflow-wrap:anywhere}
+.track button{font-size:14px;padding:9px}.track [aria-pressed=true]{background:#bbafff;color:#111}.track button:first-child{width:42px}
+footer{justify-content:space-between;font-size:14px}#msg,#notice{color:#ffe376}p{color:#c6bed7}
+@media(max-width:760px){main{grid-template-columns:100%;gap:24px;margin:20px auto}aside{padding:18px}.vinyl{width:90px;float:right;margin:0 0 5px 12px}body{font-size:15px}.track{flex-wrap:wrap}.track span{min-width:55%}.track button:nth-child(3){margin-left:auto}input,button{padding:9px}}
+</style></head>
+<body><main><aside><small>ПЛАСТИНКА / RPG</small><div class="vinyl" aria-hidden="true"></div>
+<h2 id="xp"></h2><div id="bars" aria-hidden="true"></div><strong id="level"></strong></aside>
+<section><small>ЛИЧНАЯ ФОНОТЕКА</small><h1>Десять треков</h1>
+<p>Привычки как треки на пластинке. За каждую отметку — 10 XP. Десять отметок открывают новый уровень.</p>
+<form id="editor"><input id="title" placeholder="Название привычки" aria-label="Привычка"><button id="submit">Добавить</button><button type="button" id="cancel" hidden>Отмена</button></form>
+<div id="msg" role="status"></div><div id="notice" role="alert"></div>
+<div id="list"></div><footer><span id="count"></span><button id="download">Скачать JSON ↓</button></footer></section></main>
+<script>
+const byId=id=>document.getElementById(id);
+let habits=[], xp=0, editing=null, writeAllowed=true;
+function getLevel(){return 1+Math.floor(xp/100)}
+function earned(){return habits.filter(item=>item.done).length*10}
+function noStorage(){
+  writeAllowed=false;
+  byId('notice').textContent='Нет доступа к памяти браузера. Скачай JSON перед выходом.';
+}
+function valid(data){
+  return Array.isArray(data)&&data.every(h=>h&&Number.isSafeInteger(h.id)&&h.id>0&&
+    typeof h.title==='string'&&h.title.trim()&&h.title.length<=80&&h.xp===10&&typeof h.done==='boolean')
+    &&new Set(data.map(h=>h.id)).size===data.length;
+}
+function loadHabits(){
+  let raw;
+  try{
+    raw=localStorage.getItem('habits');
+    if(raw===null)return [];
+    const items=JSON.parse(raw);
+    if(!valid(items))throw Error('Неверные поля');
+    return items;
+  }catch{
+    try{
+      if(raw===undefined)throw Error();
+      localStorage.setItem('habits_backup',raw);
+      byId('notice').textContent='Некорректная запись скопирована в habits_backup.';
+    }catch{noStorage()}
+    return [];
+  }
+}
+function loadXp(){
+  const actual=earned();
+  try{
+    if(writeAllowed&&localStorage.getItem('xp')!==String(actual))localStorage.setItem('xp',String(actual));
+  }catch{noStorage()}
+  return actual;
+}
+function saveData(){
+  if(!writeAllowed)return;
+  try{
+    localStorage.setItem('habits',JSON.stringify(habits));
+    localStorage.setItem('xp',String(xp));
+  }catch{noStorage()}
+}
+function update(){
+  xp=earned();
+  saveData();
+  renderHabits();
+}
+function edit(id){
+  editing=id;
+  const item=habits.find(h=>h.id===id);
+  byId('title').value=item?item.title:'';
+  byId('submit').textContent=item?'Сохранить':'Добавить';
+  byId('cancel').hidden=!item;
+  byId('msg').textContent='';
+  if(item)byId('title').focus();
+}
+function addHabit(title){
+  title=title.trim();
+  if(!title||title.length>80){
+    byId('msg').textContent='Нужно от 1 до 80 символов.';
+    return;
+  }
+  if(editing!==null){
+    habits.find(h=>h.id===editing).title=title;
+  }else{
+    let id=Date.now();
+    while(habits.some(h=>h.id===id))id++;
+    habits.push({id,title,xp:10,done:false});
+  }
+  edit(null);
+  update();
+}
+function toggleHabit(id){
+  const item=habits.find(h=>h.id===id);
+  if(item){item.done=!item.done;update()}
+}
+function deleteHabit(id){
+  habits=habits.filter(h=>h.id!==id);
+  if(editing===id)edit(null);
+  update();
+}
+function control(label,action){
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=action;
+  return b;
+}
+function renderHabits(){
+  byId('xp').textContent=xp+' XP';
+  byId('level').textContent='Level '+getLevel()+' · ещё '+(100-xp%100)+' XP';
+  byId('count').textContent='Треков в списке: '+habits.length;
+  byId('bars').replaceChildren();
+  for(let n=0;n<10;n++){
+    const bar=document.createElement('i');
+    if(n<xp%100/10)bar.className='on';
+    byId('bars').append(bar);
+  }
+  const list=byId('list');
+  list.replaceChildren();
+  if(!habits.length)list.textContent='Пластинка пуста. Добавь первый трек.';
+  habits.forEach((h,i)=>{
+    const row=document.createElement('div'), label=document.createElement('span');
+    row.className='track';
+    label.textContent=h.title;
+    const mark=control(h.done?'✓':String(i+1).padStart(2,'0'),()=>toggleHabit(h.id));
+    mark.setAttribute('aria-pressed',h.done);
+    mark.setAttribute('aria-label','Переключить: '+h.title);
+    row.append(mark,label,control('Изменить',()=>edit(h.id)),control('Удалить',()=>deleteHabit(h.id)));
+    list.append(row);
+  });
+}
+byId('download').onclick=()=>{
+  const file=new Blob([JSON.stringify({habits,xp},null,2)],{type:'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);
+  link.download='tracks.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+byId('editor').onsubmit=e=>{e.preventDefault();addHabit(byId('title').value)};
+byId('cancel').onclick=()=>edit(null);
+habits=loadHabits();
+xp=loadXp();
+renderHabits();
+</script></body></html>

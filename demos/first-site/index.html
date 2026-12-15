@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Микаэл Лалаян — Начинающий AI-разработчик</title>
+  <style>
+    /* ====== ПЕРЕМЕННЫЕ ТЕМЫ ====== */
+:root {
+  --bg: #fdfbf5;              /* Почти белый, с тёплым кремовым подтоном */
+  --bg-alt: #f7f3e8;          /* Чуть темнее для подложек */
+  --text: #2d261a;             /* Тёмно‑коричневый (почти чёрный, но тёплый) */
+  --text-muted: #6a5e45;      /* Приглушённый коричнево‑жёлтый для подписей */
+  --accent: #d4a017;          /* Тёплый тёмно‑жёлтый (горчица) */
+  --accent-hover: #b88b15;    /* Чуть темнее при наведении */
+  --card-bg: #ffffff;         /* Белый фон карточек для контраста */
+  --card-border: #f5ebd6;     /* Светлая граница в тёплых тонах */
+  --shadow: 0 4px 20px rgba(212, 160, 23, 0.15); /* Тень с жёлтым оттенком */
+}
+
+[data-theme="dark"] {
+  --bg: #1f1a13;              /* Тёмный фон, почти чёрный с тёплым подтоном */
+  --bg-alt: #2e271a;          /* Чуть светлее для подложек */
+  --text: #fbf8e6;            /* Светлый кремовый текст */
+  --text-muted: #cfa86b;      /* Тёплый приглушённый жёлтый */
+  --accent: #e5c145;           /* Яркий, но не кислотный жёлтый */
+  --accent-hover: #d6b238;    /* Чуть темнее */
+  --card-bg: #29231a;         /* Тёмный фон карточек */
+  --card-border: #3e362a;     /* Тёмная граница */
+  --shadow: 0 4px 20px rgba(31, 26, 19, 0.5);
+}
+
+
+    /* ====== БАЗОВЫЕ СТИЛИ ====== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* ====== КНОПКА ТЕМЫ ====== */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--card-border);
+      background: var(--bg-alt);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      transition: transform 0.2s, border-color 0.3s, background 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-toggle:hover { transform: scale(1.1) rotate(20deg); }
+
+    /* ====== ПЕРВЫЙ ЭКРАН ====== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-alt) 100%);
+    }
+
+    .hero-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #74b9ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+    }
+
+    .hero .subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .hero .short-text {
+      max-width: 500px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    /* ====== КНОПКИ ====== */
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 2px solid var(--card-border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ====== СЕКЦИИ ====== */
+    .section {
+      padding: 80px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .section h2 {
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .section h2::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin: 12px auto 0;
+    }
+
+    .about-text {
+      line-height: 1.8;
+      font-size: 1.05rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* ====== КАРТОЧКИ НАВЫКОВ ====== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon { font-size: 40px; margin-bottom: 16px; }
+    .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+    /* ====== ПРОЕКТЫ ====== */
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+
+    .project-image {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, var(--accent), #74b9ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+    }
+
+    .project-body { padding: 24px; }
+    .project-body h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .project-body p { color: var(--text-muted); line-height: 1.5; }
+
+    /* ====== КОНТАКТЫ ====== */
+    .contacts {
+      text-align: center;
+    }
+
+    .contacts .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .contact-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 1.05rem;
+      padding: 8px 20px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .contact-links a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--bg-alt);
+    }
+
+    /* ====== ФУТЕР ====== */
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      font-size: 0.9rem;
+    }
+
+    /* ====== АДАПТИВНОСТЬ ====== */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .hero .subtitle { font-size: 1rem; }
+      .section { padding: 60px 16px; }
+      .section h2 { font-size: 1.6rem; }
+      .btn { padding: 12px 24px; font-size: 0.95rem; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ====== АНИМАЦИЯ ПОЯВЛЕНИЯ ====== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Кнопка переключения темы -->
+  <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</button>
+
+  <!-- ====== ПЕРВЫЙ ЭКРАН ====== -->
+  <section class="hero" id="home">
+    <div class="hero-avatar">🚀</div>
+    <h1>Микаэл Лалаян</h1>
+    <p class="subtitle">Начинающий AI-разработчик</p>
+    <p class="short-text">
+      Учусь создавать умные приложения и работаю над первыми проектами.
+      Верю, что искусственный интеллект — это инструмент, который меняет мир,
+      и хочу быть частью этого процесса.
+    </p>
+    <a href="#projects" class="btn btn-primary">Мои проекты</a>
+  </section>
+
+  <!-- ====== ОБО МНЕ ====== -->
+  <section class="section fade-in" id="about">
+    <h2>Обо мне</h2>
+    <p class="about-text">
+      Меня зовут Микаэл. Я начинаю свой путь в разработке и больше всего
+      интересуюсь искусственным интеллектом. Пока изучаю основы программирования,
+      но уже понимаю, что хочу создавать вещи, которые помогают людям.
+      В свободное время читаю про новые технологии и пробую простые проекты.
+    </p>
+  </section>
+
+  <!-- ====== ЧТО ХОЧУ НАУЧИТЬСЯ ====== -->
+  <section class="section fade-in" id="learning">
+    <h2>Что я хочу научиться создавать</h2>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>Сайты</h3>
+        <p>Красивые и удобные веб-страницы, которые работают на любом устройстве.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <h3>Telegram-боты</h3>
+        <p>Боты, которые отвечают на сообщения и автоматизируют задачи.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧠</div>
+        <h3>AI-приложения</h3>
+        <p>Приложения с использованием искусственного интеллекта и машинного обучения.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ПРОЕКТЫ ====== -->
+  <section class="section fade-in" id="projects">
+    <h2>Мои проекты</h2>
+    <div style="max-width: 400px; margin: 0 auto;">
+      <div class="project-card">
+        <div class="project-image">🚀</div>
+        <div class="project-body">
+          <h3>Мой первый сайт</h3>
+          <p>Персональный одностраничный сайт, который я создал сам —
+          с нуля, на чистом HTML, CSS и JavaScript.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== КОНТАКТЫ ====== -->
+  <section class="section fade-in" id="contacts">
+    <h2>Контакты</h2>
+    <div class="contacts">
+      <p class="about-text">Свяжитесь со мной — всегда рад общению и сотрудничеству!</p>
+      <div class="contact-links">
+        <a href="mailto:florescent91@mail.ru">📧 florescent91@mail.ru</a>
+        <a href="https://t.me/awllx77" target="_blank" rel="noopener">💬 awllx77</a>
+        <a href="https://github.com/hllx777" target="_blank" rel="noopener">🐙 GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Микаэл Лалаян. Сделано с ❤️
+  </footer>
+
+  <!-- ====== JAVASCRIPT ====== -->
+  <script>
+    // Переключение темы
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    // Проверяем сохранённую тему
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        themeToggle.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // Анимация появления при скролле
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+  </script>
+
+</body>
+</html>
